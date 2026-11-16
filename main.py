@@ -5,8 +5,9 @@ def mostrar_menu():
     print("\n1. - Registrar gasto")
     print("2. - Ver balances")
     print("3. - Ver historial de gastos")
-    print("4. - Salir")
-    opcion = input("Ingrese una opción: ")
+    print("4. - Buscar gastos")
+    print("5. - Salir")
+    opcion = input("Ingrese una opción: ").strip()
     return opcion
  
 def calcular_monto_individual(monto_total, cantidad_de_participantes):
@@ -23,7 +24,15 @@ def calcular_balance_persona_que_pago(balance_persona, monto_total, monto_indivi
     #Balance de la persona que hizo el pago inicial, tambien le toca su parte.
     balance_persona = balance_persona + monto_total - monto_individual
     return balance_persona
- 
+
+def pedir_descripcion():
+    #Descripcion de una palabra del gasto.
+    descripcion = input("Descripción del gasto: ").strip()
+    while descripcion == "":
+        print("La descripción no puede estar vacía")
+        descripcion = input("Descripción del gasto: ").strip()
+    return descripcion.capitalize()
+
 def pedir_monto_total():
     #Pregunta por la cantidad de dinero que pagaron.
     monto_total = float(input("Ingrese el monto total del gasto: "))
@@ -42,8 +51,11 @@ def pedir_participantes():
     participantes = []
     while len(participantes) < cantidad_de_participantes:
         nombre = input("Nombre del participante " + str(len(participantes) + 1) + ": ")
+        nombre = nombre.strip().title()
         if nombre == "":
             print("El nombre no puede estar vacío")
+        elif not nombre.replace(" ", "").isalpha():
+            print("El nombre solo puede tener letras")
         elif nombre in participantes:
             print("Ese nombre ya fue ingresado en este gasto")
         else:
@@ -52,10 +64,10 @@ def pedir_participantes():
  
 def quien_pago(participantes):
     #Pide el nombre de quien pago; debe estar dentro de la lista de participantes.
-    pagador = input("Quién pagó? ")
+    pagador = input("Quién pagó? ").strip().title()
     while pagador not in participantes:
         print("Esa persona no está entre los participantes:", participantes)
-        pagador = input("Quién pagó? ")
+        pagador = input("Quién pagó? ").strip().title()
     return pagador
  
 def obtener_indice_persona(personas, nombre):
@@ -77,11 +89,13 @@ def actualizar_balances(personas, participantes, pagador, monto_total, monto_ind
         else:
             personas[i][1] = calcular_balance_persona(personas[i][1], monto_individual)
  
-def acumular_gastos(montos_gastos, pagadores_gastos, participantes_gastos, monto_total, pagador, participantes):
+def acumular_gastos(montos_gastos, pagadores_gastos, participantes_gastos, descripciones_gastos, monto_total, pagador, participantes, descripcion):
     #Guarda el gasto en las listas del historial.
     montos_gastos.append(monto_total)
     pagadores_gastos.append(pagador)
     participantes_gastos.append(participantes)
+    descripciones_gastos.append(descripcion)
+
  
 def redondear_a_2_decimales(valor):
     #Deja el numero con 2 decimales.
@@ -94,6 +108,7 @@ def mostrar_balances(personas):
         return
     print("\n--- Balances ---")
     for nombre, balance in personas:
+        balance = round(balance, 2)
         if balance > 0:
             print(nombre, ": le deben $", redondear_a_2_decimales(balance))
         elif balance < 0:
@@ -101,26 +116,40 @@ def mostrar_balances(personas):
         else:
             print(nombre, ": está a mano")
  
-def mostrar_historial(montos_gastos, pagadores_gastos, participantes_gastos):
+def mostrar_historial(montos_gastos, pagadores_gastos, participantes_gastos, descripciones_gastos):
     #Muestra todos los gastos registrados.
     if len(montos_gastos) == 0:
         print("Todavía no hay gastos registrados.")
         return
     print("\n--- Historial de gastos ---")
     for i in range(len(montos_gastos)):
-        print("Gasto", i + 1, "- Pagó:", pagadores_gastos[i], "- Monto: $", montos_gastos[i])
-        print("Participantes: ", participantes_gastos[i])
-        for persona in participantes_gastos[i]:
-            print("   -", persona)
+        print("Gasto", i + 1, "-", (descripciones_gastos[i]), "- Pagó:", pagadores_gastos[i], "- Monto: $", montos_gastos[i])
+        print("Participantes:", ", ".join(participantes_gastos[i]))
     print("Cantidad de gastos:", len(montos_gastos))
     print("Gasto total acumulado: $", sum(montos_gastos))
+
+def buscar_gastos(descripciones_gastos, montos_gastos, pagadores_gastos):
+    #Permite buscar los gastos 
+    palabra = input("Palabra a buscar: ").strip().lower()
+    while palabra == "":
+        print("La palabra no puede estar vacía")
+        palabra = input("Palabra a buscar: ").strip().lower()
+    encontrados = 0
+    for i in range(len(descripciones_gastos)):
+        if palabra in descripciones_gastos[i].lower():
+            print("Gasto", i + 1, "-", descripciones_gastos[i], "- Pagó:", pagadores_gastos[i], "- $", montos_gastos[i])
+            encontrados += 1
+    if encontrados == 0:
+        print("No se encontraron gastos con esa palabra.")
+
  
  
 #Listas del programa (se mantienen "paralelas": misma posicion = misma persona / mismo gasto)
-personas = []
-montos_gastos = []      #monto de cada gasto registrado
-pagadores_gastos = []   #quien pago cada gasto
-participantes_gastos = [] #es la lista de los participantes del gasto i 
+personas = []                  #lista de los nombres 
+montos_gastos = []             #monto de cada gasto registrado
+pagadores_gastos = []          #quien pago cada gasto
+participantes_gastos = []      #es la lista de los participantes del gasto i 
+descripciones_gastos = []      #es la lista con las descripciones de los gastos
  
 salir = False
  
@@ -128,22 +157,26 @@ while not salir:
     opcion = mostrar_menu()
  
     if opcion == "1":
+        descripcion = pedir_descripcion()
         monto_total = pedir_monto_total()
         participantes = pedir_participantes()
         pagador = quien_pago(participantes)
         monto_individual = calcular_monto_individual(monto_total, len(participantes))
         print("El monto individual es: ", redondear_a_2_decimales(monto_individual))
         actualizar_balances(personas, participantes, pagador, monto_total, monto_individual)
-        acumular_gastos(montos_gastos, pagadores_gastos,participantes_gastos, monto_total, pagador, participantes)
+        acumular_gastos(montos_gastos, pagadores_gastos, participantes_gastos, descripciones_gastos, monto_total, pagador, participantes, descripcion)
         print("Gasto registrado correctamente.")
  
     elif opcion == "2":
         mostrar_balances(personas)
  
     elif opcion == "3":
-        mostrar_historial(montos_gastos, pagadores_gastos, participantes_gastos)
- 
+        mostrar_historial(montos_gastos, pagadores_gastos, participantes_gastos, descripciones_gastos)
+    
     elif opcion == "4":
+        buscar_gastos(descripciones_gastos, montos_gastos, pagadores_gastos)
+ 
+    elif opcion == "5":
         salir = True
         print("Saliendo del programa")
  
