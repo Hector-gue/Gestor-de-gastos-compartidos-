@@ -11,7 +11,7 @@ gasto - numero_decimal
 opción - numero_entero  
 
 **Proceso**
-
+```
 1.	INICIO
 2.	DEFINIR gastos  
 3.	PEDIR personas al usuario  
@@ -37,7 +37,7 @@ opción - numero_entero
   7.3.	MOSTRAR menú   
   7.4.	PEDIR opción   
 8.	FIN   
-
+```
 **Salidas**
 
 balance – numero_decimal  
