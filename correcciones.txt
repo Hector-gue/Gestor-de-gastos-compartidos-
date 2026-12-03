@@ -1,1 +1,17 @@
-Archivo para correcciones
+============================ Corrección 1 =====================================
+Sub-Competencia: Plantea una situación problema que le permite aplicar y demostrar sus conocimientos de programación (avance 1).
+
+Error original: La indentación (sangría) para que los subpasos queden dentro del paso al que pertenecen.
+
+Cambio realizado: Corregí las errores en las indentaciones en el pseudocodigo del README.md
+
+Líneas de código donde se ve la corrección: Esta en el README.md
+
+============================ Corrección 2 =====================================
+Sub-Competencia: Usa operadores aritméticos de manera correcta y útil (avance 2).
+
+Error original: Realice el commit pero no subi el link a Canvas.
+
+Cambio realizado: Mande un comentario con el link al repositorio menos de 12 horas después del cierre del entregable.
+
+Líneas de código donde se ve la corrección: Las 28 líneas del commit "Avance de operadores" en el 6 de septiembre.
