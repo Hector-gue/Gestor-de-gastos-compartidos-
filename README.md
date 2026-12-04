@@ -1,45 +1,67 @@
 # Gestor-de-gastos-compartidos
-Compartir gastos entre varias personas es bastante común, pagar una suscripción, una salida o un viaje entre familia o amigos y en muchas ocasiones algunas personas pagan diferentes cantidades en momentos diferentes. 
-Este programa permite registrar los gastos de cada integrante, indicando quien y cuanto ha pagado y entre cuantos se divide, calcula cuanto le corresponde a cada persona y determina los balances. Al final, el usuario puede guardar el resumen de gastos y balances en un archivo de texto o desplegar todos los resultados guardados previamente.
+
+Compartir gastos entre varias personas es bastante común, pagar una suscripción, una salida o un viaje entre familia o amigos y en muchas ocasiones algunas personas pagan diferentes cantidades en momentos diferentes. Este programa permite registrar los gastos de cada integrante, indicando quién pagó, cuánto y entre cuántos se divide, calcula cuánto le corresponde a cada persona y determina los balances (quién debe y a quién le deben). Cada gasto se guarda automáticamente en un archivo de texto y se vuelve a cargar al iniciar el programa, por lo que el historial no se pierde. Además, el usuario puede consultar balances e historial, buscar gastos por una palabra y generar un reporte en un archivo de texto.
 
 # Algoritmo
 
-**Entradas**  
+**Entradas**
 
-personas - cadena  
-gasto - numero_decimal  
-opción - numero_entero  
+opción - cadena
+descripción - cadena
+monto_total - numero_decimal
+cantidad_de_participantes - numero_entero
+participantes - cadena
+quien_pagó - cadena
+palabra - cadena
 
 **Proceso**
 ```
 1.  INICIO
-2.  DEFINIR gastos
-3.  PEDIR personas al usuario
-4.  DEFINIR balances
-    4.1.  PARA CADA persona
-    4.2.  balance = 0
-5.  MOSTRAR menú (1. Registrar gasto 2. Guardar/consultar historial 3. Salir)
-6.  PEDIR opción
-7.  MIENTRAS opción != 3
-    7.1.  SI opción = 1
-        7.1.1.  PEDIR quien_pagó, monto_total, participantes
-        7.1.2.  Dividir monto_total / cantidad_de_participantes
-        7.1.3.  GUARDAR en monto_individual
-        7.1.4.  PARA CADA persona
-            7.1.4.1.  RESTAR balance(persona) - monto_individual
-            7.1.4.2.  GUARDAR en balance(persona)
-        7.1.5.  SUMAR balance(quien_pagó) + monto_total
-        7.1.6.  GUARDAR en balance(quien_pagó)
-        7.1.7.  AGREGAR gasto a gastos
-    7.2.  SI opción = 2
-        7.2.1.  MOSTRAR gastos
-        7.2.2.  GUARDAR o LEER gastos en archivo de texto
-    7.3.  MOSTRAR menú
-    7.4.  PEDIR opción
-8.  FIN
+2.  DEFINIR personas, montos_gastos, pagadores_gastos, participantes_gastos, descripciones_gastos
+3.  SI existe el archivo gastos.txt
+    3.1.  PARA CADA línea del archivo
+        3.1.1.  SEPARAR descripción, monto_total, quien_pagó y participantes
+        3.1.2.  SI la línea es válida
+            3.1.2.1.  ACTUALIZAR balances
+            3.1.2.2.  AGREGAR gasto a las listas
+    3.2.  MOSTRAR cuántos gastos se cargaron
+4.  MOSTRAR menú (1. Registrar gasto 2. Ver balances 3. Ver historial de gastos 4. Buscar gastos 5. Generar reporte 6. Salir)
+5.  PEDIR opción
+6.  MIENTRAS opción != 6
+    6.1.  SI opción = 1
+        6.1.1.  PEDIR descripción, monto_total (mayor a 0) y participantes (mínimo 2, sin repetir)
+        6.1.2.  PEDIR quien_pagó (debe ser uno de los participantes)
+        6.1.3.  Dividir monto_total / cantidad_de_participantes
+        6.1.4.  GUARDAR en monto_individual
+        6.1.5.  PARA CADA participante
+            6.1.5.1.  SI la persona es nueva, AGREGAR con balance = 0
+            6.1.5.2.  SI participante = quien_pagó
+                6.1.5.2.1.  SUMAR balance + (monto_total - monto_individual)
+            6.1.5.3.  SI NO
+                6.1.5.3.1.  RESTAR balance - monto_individual
+            6.1.5.4.  GUARDAR en balance(participante)
+        6.1.6.  AGREGAR gasto a las listas
+        6.1.7.  GUARDAR gasto en gastos.txt
+    6.2.  SI opción = 2
+        6.2.1.  PARA CADA persona
+            6.2.1.1.  SI balance > 0, MOSTRAR "le deben"
+            6.2.1.2.  SI balance < 0, MOSTRAR "debe"
+            6.2.1.3.  SI balance = 0, MOSTRAR "está a mano"
+    6.3.  SI opción = 3
+        6.3.1.  MOSTRAR historial de gastos, cantidad de gastos y gasto total acumulado
+    6.4.  SI opción = 4
+        6.4.1.  PEDIR palabra
+        6.4.2.  PARA CADA gasto
+            6.4.2.1.  SI palabra está en la descripción, MOSTRAR gasto
+    6.5.  SI opción = 5
+        6.5.1.  ESCRIBIR balances e historial en reporte_gastos.txt
+    6.6.  SI opción no es válida, MOSTRAR mensaje de error
+    6.7.  MOSTRAR menú
+    6.8.  PEDIR opción
+7.  FIN
 ```
+
 **Salidas**
-
-balance – numero_decimal  
-archivo de texto  
-
+balance - numero_decimal  
+monto_individual - numero_decimal  
+archivo de texto
