@@ -62,6 +62,7 @@ palabra - cadena
 ```
 
 **Salidas**
+
 balance - numero_decimal  
 monto_individual - numero_decimal  
 archivo de texto
