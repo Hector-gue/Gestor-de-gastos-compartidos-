@@ -1,5 +1,8 @@
 # El programa es un gestor de gastos entre 2 o mas personas.
 
+# Referencia: https://docs.python.org/3/library/os.html
+import os
+
 
 def mostrar_menu():
     # Muestra un menu que le permite al usuario elegir una opcion.
@@ -205,18 +208,72 @@ def buscar_gastos(descripciones_gastos, montos_gastos, pagadores_gastos):
 
 
 def guardar_gasto(descripcion, monto_total, pagador, participantes):
-    # Agrega un gasto al final del archivo.
-    archivo = open("gastos.txt", "a")
-    archivo.write(
-        descripcion
-        + ";"
-        + str(monto_total)
-        + ";"
-        + pagador
-        + ";"
-        + ",".join(participantes)
-        + "\n"
-    )
+    # Agrega un gasto al final del archivo gastos.txt.
+    with open("gastos.txt", "a", encoding="utf-8") as archivo:
+        archivo.write(
+            descripcion
+            + ";"
+            + str(monto_total)
+            + ";"
+            + pagador
+            + ";"
+            + ",".join(participantes)
+            + "\n"
+        )
+
+
+def cargar_gastos(
+    personas,
+    montos_gastos,
+    pagadores_gastos,
+    participantes_gastos,
+    descripciones_gastos,
+):
+    # Lee gastos.txt (si existe) y reconstruye balances e historial.
+    # Regresa cuantos gastos se cargaron.
+    # Referencia: https://docs.python.org/3/library/os.path.html#os.path.exists
+    if not os.path.exists("gastos.txt"):
+        return 0
+    cargados = 0
+    with open("gastos.txt", "r", encoding="utf-8") as archivo:
+        for linea in archivo:
+            linea = linea.strip()
+            if linea == "":
+                continue
+            # rsplit para que la descripcion pueda traer ";"
+            partes = linea.rsplit(";", 3)
+            if len(partes) != 4:
+                continue
+            descripcion, monto_texto, pagador, participantes_texto = partes
+            participantes = participantes_texto.split(",")
+            try:
+                monto_total = float(monto_texto)
+            except ValueError:
+                continue
+            if (
+                monto_total <= 0
+                or len(participantes) < 2
+                or pagador not in participantes
+            ):
+                continue
+            monto_individual = calcular_monto_individual(
+                monto_total, len(participantes)
+            )
+            actualizar_balances(
+                personas, participantes, pagador, monto_total, monto_individual
+            )
+            acumular_gastos(
+                montos_gastos,
+                pagadores_gastos,
+                participantes_gastos,
+                descripciones_gastos,
+                monto_total,
+                pagador,
+                participantes,
+                descripcion,
+            )
+            cargados += 1
+    return cargados
 
 
 def exportar_reporte(
@@ -227,56 +284,67 @@ def exportar_reporte(
     descripciones_gastos,
 ):
     # Genera un reporte resumido.
-    archivo = open("reporte_gastos.txt", "w")
-    archivo.write("REPORTE DE GASTOS \n")
-    archivo.write("Cantidad de gastos: " + str(len(montos_gastos)) + "\n")
-    archivo.write(
-        "Gasto total acumulado: $"
-        + str(redondear_a_2_decimales(sum(montos_gastos)))
-        + "\n"
-    )
-    archivo.write("Balances")
-    if len(personas) == 0:
-        archivo.write("No hay personas registradas.\n")
-    else:
-        for nombre, balance in personas:
-            balance_red = redondear_a_2_decimales(round(balance, 2))
-            if balance_red > 0:
-                archivo.write(
-                    nombre + ": le deben $" + str(balance_red) + "\n"
-                )
-            elif balance_red < 0:
-                archivo.write(nombre + ": debe $" + str(-balance_red) + "\n")
-            else:
-                archivo.write(nombre + ": esta a mano\n")
-    archivo.write("Historial \n")
-    for i in range(len(montos_gastos)):
+    with open("reporte_gastos.txt", "w", encoding="utf-8") as archivo:
+        archivo.write("REPORTE DE GASTOS \n")
+        archivo.write("Cantidad de gastos: " + str(len(montos_gastos)) + "\n")
         archivo.write(
-            str(i + 1)
-            + ". "
-            + descripciones_gastos[i]
-            + "\n"
-            "Pago: "
-            + pagadores_gastos[i]
-            + "\n"
-            "Monto: $"
-            + str(montos_gastos[i])
-            + "\n"
-            "Participantes: "
-            + ", ".join(participantes_gastos[i])
+            "Gasto total acumulado: $"
+            + str(redondear_a_2_decimales(sum(montos_gastos)))
             + "\n"
         )
-    archivo.close()
+        archivo.write("Balances\n")
+        if len(personas) == 0:
+            archivo.write("No hay personas registradas.\n")
+        else:
+            for nombre, balance in personas:
+                balance_red = round(balance, 2)
+                if balance_red > 0:
+                    archivo.write(
+                        nombre + ": le deben $" + str(balance_red) + "\n"
+                    )
+                elif balance_red < 0:
+                    archivo.write(
+                        nombre + ": debe $" + str(-balance_red) + "\n"
+                    )
+                else:
+                    archivo.write(nombre + ": esta a mano\n")
+        archivo.write("Historial \n")
+        for i in range(len(montos_gastos)):
+            archivo.write(
+                str(i + 1)
+                + ". "
+                + descripciones_gastos[i]
+                + "\n"
+                "Pago: "
+                + pagadores_gastos[i]
+                + "\n"
+                "Monto: $"
+                + str(montos_gastos[i])
+                + "\n"
+                "Participantes: "
+                + ", ".join(participantes_gastos[i])
+                + "\n"
+            )
     print("Reporte guardado en reporte_gastos.txt")
 
 
 # Listas del programa (se mantienen "paralelas": misma posicion =
 # misma persona / mismo gasto)
-personas = []  # lista de los nombres
+personas = []  # matriz: [nombre, balance] por persona
 montos_gastos = []  # monto de cada gasto registrado
 pagadores_gastos = []  # quien pago cada gasto
 participantes_gastos = []  # es la lista de los participantes del gasto i
 descripciones_gastos = []  # es la lista con las descripciones de los gastos
+
+cargados = cargar_gastos(
+    personas,
+    montos_gastos,
+    pagadores_gastos,
+    participantes_gastos,
+    descripciones_gastos,
+)
+if cargados > 0:
+    print("Se cargaron", cargados, "gastos de gastos.txt")
 
 salir = False
 
@@ -309,6 +377,7 @@ while not salir:
             participantes,
             descripcion,
         )
+        guardar_gasto(descripcion, monto_total, pagador, participantes)
         print("Gasto registrado correctamente.")
 
     elif opcion == "2":
