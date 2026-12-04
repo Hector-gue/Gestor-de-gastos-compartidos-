@@ -66,3 +66,22 @@ palabra - cadena
 balance - numero_decimal  
 monto_individual - numero_decimal  
 archivo de texto
+
+# Instrucciones de uso
+
+Descargar el archivo main.py.
+Correrlo en la terminal, desde la carpeta donde está el archivo:
+```
+python main.py
+```
+Elegir una opción del menú escribiendo su número:
+
+1. Registrar gasto: pide la descripción, el monto total, la cantidad de participantes (mínimo 2), el nombre de cada uno y quién pagó.
+2. Ver balances: muestra quién debe y a quién le deben.
+3. Ver historial de gastos: muestra todos los gastos registrados y el total acumulado.
+4. Buscar gastos: busca gastos por una palabra de la descripción.
+5. Generar reporte: crea el archivo reporte_gastos.txt con el resumen.
+6. Salir.
+Cada gasto se guarda solo en gastos.txt, en la carpeta desde la que se ejecuta el programa, y se carga automáticamente la siguiente vez que se abre. Para empezar desde cero, borrar ese archivo.
+
+El programa muestra instrucciones en pantalla y no usa bibliotecas externas, solo os, que viene con Python.
