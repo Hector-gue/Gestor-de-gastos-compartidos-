@@ -1,9 +1,9 @@
 ============================ Corrección 1 =====================================
 Sub-Competencia: Plantea una situación problema que le permite aplicar y demostrar sus conocimientos de programación (avance 1).
 
-Error original: La indentación (sangría) para que los subpasos queden dentro del paso al que pertenecen.
+Error original: La indentación (sangría) para que los subpasos queden dentro del paso al que pertenecen y el algoritmo no estaba actualizado a lo que hace la version final del programa.
 
-Cambio realizado: Corregí las errores en las indentaciones en el pseudocodigo del README.md
+Cambio realizado: Corregí las errores en las indentaciones en el pseudocodigo y actualice el algoritmo.
 
 Líneas de código donde se ve la corrección: Esta en el README.md
 
@@ -15,3 +15,102 @@ Error original: Realice el commit pero no subi el link a Canvas.
 Cambio realizado: Mande un comentario con el link al repositorio menos de 12 horas después del cierre del entregable.
 
 Líneas de código donde se ve la corrección: Las 28 líneas del commit "Avance de operadores" en el 6 de septiembre.
+
+============================ Corrección 3 =====================================
+Sub-Competencia: Hace uso de archivos para cargar y guardar información en su programa (avance 9).
+
+Error original: La función guardar_gasto existía pero nunca se llamaba, y no había ninguna función que leyera un archivo para cargar información y el título "Balances" del reporte quedaba pegado a la primera línea de balances por falta de salto de línea. Tambien usaba archivo = open().
+
+    def guardar_gasto(descripcion, monto_total, pagador, participantes):
+        # Agrega un gasto al final del archivo.
+        archivo = open("gastos.txt", "a")
+        archivo.write(
+            descripcion
+            + ";"
+            + str(monto_total)
+            + ";"
+            + pagador
+            + ";"
+            + ",".join(participantes)
+            + "\n"
+        )
+
+    def exportar_reporte(...):
+        # Genera un reporte resumido.
+        archivo = open("reporte_gastos.txt", "w")
+        archivo.write("REPORTE DE GASTOS \n")
+        ...
+        archivo.close()
+
+Cambio realizado: Llamé a guardar_gasto al registrar un gasto (opción 1) y agregué la función cargar_gastos, que al iniciar lee gastos.txt y reconstruye balances e historial. Usé with open()
+
+    def guardar_gasto(descripcion, monto_total, pagador, participantes):
+        # Agrega un gasto al final del archivo gastos.txt.
+        with open("gastos.txt", "a", encoding="utf-8") as archivo:
+            archivo.write(
+                descripcion
+                + ";"
+                + str(monto_total)
+                + ";"
+                + pagador
+                + ";"
+                + ",".join(participantes)
+                + "\n"
+            )
+
+    def exportar_reporte(...):
+        # Genera un reporte resumido.
+        with open("reporte_gastos.txt", "w", encoding="utf-8") as archivo:
+            archivo.write("REPORTE DE GASTOS \n")
+            ...
+
+    # dentro de la opción 1 del menú
+    guardar_gasto(descripcion, monto_total, pagador, participantes)
+
+    # carga al iniciar el programa
+    cargados = cargar_gastos(
+        personas,
+        montos_gastos,
+        pagadores_gastos,
+        participantes_gastos,
+        descripciones_gastos,
+    )
+
+    # para Balances en el reporte 
+    archivo.write("Balances\n")
+
+Líneas de código donde se ve la corrección:
+
+    210 a 222  guardar_gasto
+    212        with en guardar_gasto
+    225 a 276  cargar_gastos
+    287        with en exportar_reporte
+    295        balances
+    339 a 347  carga al iniciar
+    380        llamada a guardar_gasto
+
+============================ Corrección 4 =====================================
+Sub-Competencia: Usa operadores aritméticos de manera correcta y útil (avance 2).
+
+Error original: En el reporte, los balances negativos se redondeaban mal: redondear_a_2_decimales usa int(), que trunca hacia cero, y con un número negativo da un centavo menos (una deuda de $145.00 aparecía como $144.99).
+
+    balance_red = redondear_a_2_decimales(round(balance, 2))
+
+Cambio realizado: En el reporte usé round(), que sí funciona con negativos.
+
+    balance_red = round(balance, 2)
+
+Líneas de código donde se ve la corrección: 300
+
+============================ Corrección 5 =====================================
+Sub-Competencia: Usa la forma más apropiada al problema para guardar los datos (matrices) (avance 7).
+
+Error original: El comentario de personas decía que era una lista de nombres, pero en realidad es una matriz con el nombre y el balance de cada persona.
+
+    personas = []  # lista de los nombres
+
+Cambio realizado: Corregí el comentario para que describa la estructura real.
+
+    personas = []  # matriz: [nombre, balance] por persona
+
+Líneas de código donde se ve la corrección: 333
