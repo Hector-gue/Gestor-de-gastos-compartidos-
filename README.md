@@ -6,13 +6,13 @@ Compartir gastos entre varias personas es bastante común, pagar una suscripció
 
 **Entradas**
 
-opción - cadena
-descripción - cadena
-monto_total - numero_decimal
-cantidad_de_participantes - numero_entero
-participantes - cadena
-quien_pagó - cadena
-palabra - cadena
+opción - cadena  
+descripción - cadena  
+monto_total - numero_decimal  
+cantidad_de_participantes - numero_entero  
+participantes - cadena  
+quien_pagó - cadena  
+palabra - cadena  
 
 **Proceso**
 ```
